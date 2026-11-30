@@ -1,0 +1,56 @@
+name: Health check
+
+# Checks the outside services Creek Peek depends on (USGS, NOAA, National Weather Service, Iowa Mesonet),
+# this repository's stocking and partner files, the website and the App Store listing.
+# If something is still broken after a retry 20 minutes later, the run fails and GitHub emails the owner.
+# Results are saved to health.json. See HEALTH.md.
+
+on:
+  schedule:
+    # Every 8 hours. Times are UTC: 9:23 PM, 5:23 AM and 1:23 PM Eastern in winter (an hour later in summer).
+    # Odd minutes because GitHub delays top-of-hour schedules most.
+    - cron: '23 2,10,18 * * *'
+  workflow_dispatch:         # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Run the checks
+        id: run
+        run: node scripts/health-check.mjs
+        continue-on-error: true
+
+      - name: Save health.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898741+github-actions[bot]@users.noreply.github.com"
+          git add health.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Health check $(date -u +%Y-%m-%dT%H:%MZ)"
+          # The stocking job may have pushed meanwhile: replay this commit on top and try again.
+          for i in 1 2 3; do
+            git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          echo "::warning::Couldn't save health.json this time."
+
+      - name: Report problems
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::Creek Peek health check found a problem. The table on this page (and health.json) says what failed."
+          exit 1
