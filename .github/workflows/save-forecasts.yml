@@ -1,0 +1,47 @@
+name: Save NOAA forecasts
+
+# Saves NOAA's 10-day river forecasts for every river in the Creek Peek list to forecasts.json, while NOAA's
+# API has them (overnight and early morning; it drops them for most of the day). See FORECASTS.md.
+
+on:
+  schedule:
+    # Times are UTC: 12:37, 3:37, 6:37 and 8:07 AM Eastern in winter (an hour later in summer).
+    # Odd minutes because GitHub delays top-of-hour schedules most.
+    - cron: '37 5,8,11 * * *'
+    - cron: '7 13 * * *'
+  workflow_dispatch:         # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecasts
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Get NOAA's 10-day forecasts
+        run: node scripts/save-forecasts.mjs
+
+      - name: Save forecasts.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898741+github-actions[bot]@users.noreply.github.com"
+          git add forecasts.json
+          git diff --cached --quiet && exit 0
+          git commit -m "NOAA forecasts $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Another job may have pushed meanwhile: replay this commit on top and try again.
+          for i in 1 2 3; do
+            git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          echo "::warning::Couldn't save forecasts.json this time."
