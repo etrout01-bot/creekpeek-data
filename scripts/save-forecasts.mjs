@@ -1,0 +1,81 @@
+// Creek Peek: save NOAA's 10-day river forecasts while they're available (runs from .github/workflows/save-forecasts.yml).
+//
+// Why: NOAA's public API (api.water.noaa.gov) drops its 10-day National Water Model forecasts ("medium range")
+// for most of the day: seen Nov 30 and Dec 1, 2026, present overnight and early morning, empty from about
+// 9 AM Eastern into the evening. This job asks for them a few times overnight and early morning and keeps the
+// last good one for every river in the Creek Peek list in forecasts.json, which the app can fall back on.
+//
+// Reads the same series the app reads (index.html nwmMedium): medium_range_blend, else medium_range (its mean or
+// series, else the average of the ensemble members). Light on NOAA: one request per river (a second only when the
+// blend is empty), four at a time with a short pause, a few runs a day.
+//
+// forecasts.json: { made, ok, kept, missing, reaches: { "<reach>": { ref, src, at, t0, dt, q } } }
+//   ref = NOAA's run time; at = when this job got it; t0 = first forecast hour (ms); dt = hours between values;
+//   q = flows in cfs, 3 significant digits. A river NOAA has nothing for keeps its previous forecast for up to
+//   48 hours (then it's dropped), so the app always gets the newest one that exists.
+
+import { readFile, writeFile } from 'node:fs/promises';
+
+const KEEP_H = 48, PARALLEL = 4, PAUSE_MS = 150;
+const UA = { 'User-Agent': 'CreekPeek forecast saver (github.com/etrout01-bot/creekpeek-data)', Accept: 'application/json' };
+const nwps = (reach, series) => `https://api.water.noaa.gov/nwps/v1/reaches/${reach}/streamflow?series=${series}`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function get(url) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30e3) });
+      if (res.ok) return res.json();
+      if (res.status === 404) return null;
+    } catch (e) { /* retry once */ }
+    await sleep(2000);
+  }
+  return null;
+}
+const pts = s => ((s && s.data) || []).map(d => [Date.parse(d.validTime), d.flow]).filter(p => isFinite(p[0]) && p[1] != null && p[1] >= 0);
+
+async function medium(reach) {
+  const b = await get(nwps(reach, 'medium_range_blend')), bs = b && b.mediumRangeBlend, s0 = bs && (bs.series || bs.mean);
+  const bp = pts(s0);
+  if (bp.length > 1) return { src: 'blend', ref: s0.referenceTime || null, p: bp };
+  const m = await get(nwps(reach, 'medium_range')), mr = (m && m.mediumRange) || {};
+  const one = mr.mean || mr.series, mp = pts(one);
+  if (mp.length > 1) return { src: 'medium range', ref: one.referenceTime || null, p: mp };
+  const sum = new Map(); let ref = null;
+  for (const [k, v] of Object.entries(mr)) if (/^member/.test(k)) { ref = ref || (v && v.referenceTime) || null; for (const [t, q] of pts(v)) { const a = sum.get(t) || [0, 0]; a[0] += q; a[1]++; sum.set(t, a); } }
+  const avg = [...sum].map(([t, [q, n]]) => [t, q / n]).sort((a, b) => a[0] - b[0]);
+  return avg.length > 1 ? { src: 'members', ref, p: avg } : null;
+}
+
+// Evenly spaced hours (NOAA's are) → { t0, dt, q }; uneven → hourly, filling gaps with the value before.
+function compact(p) {
+  const t0 = p[0][0], dt = Math.max(1, Math.round((p[1][0] - p[0][0]) / 3600e3));
+  const n = Math.round((p[p.length - 1][0] - t0) / (dt * 3600e3)) + 1, by = new Map(p.map(([t, q]) => [Math.round((t - t0) / 3600e3), q]));
+  const q = []; let last = p[0][1];
+  for (let i = 0; i < n; i++) { const v = by.get(i * dt); if (v != null) last = v; q.push(+(+last).toPrecision(3)); }
+  return { t0, dt, q };
+}
+
+const list = JSON.parse(await readFile('forecast-reaches.json', 'utf8')).reaches;
+let old = {}; try { old = JSON.parse(await readFile('forecasts.json', 'utf8')).reaches || {}; } catch (e) {}
+const now = Date.now(), out = {}, reaches = Object.keys(list);
+let ok = 0, kept = 0, missing = 0, i = 0;
+
+async function worker() {
+  while (i < reaches.length) {
+    const r = reaches[i++];
+    const got = await medium(r).catch(() => null);
+    if (got) { out[r] = { ref: got.ref, src: got.src, at: now, ...compact(got.p) }; ok++; }
+    else if (old[r] && now - old[r].at < KEEP_H * 3600e3) { out[r] = old[r]; kept++; }
+    else missing++;
+    await sleep(PAUSE_MS);
+  }
+}
+await Promise.all(Array.from({ length: PARALLEL }, worker));
+
+const sorted = Object.fromEntries(Object.keys(out).sort((a, b) => a - b).map(k => [k, out[k]]));
+await writeFile('forecasts.json', JSON.stringify({ made: new Date(now).toISOString(), ok, kept, missing, reaches: sorted }) + '\n');
+const refs = [...new Set(Object.values(out).filter(x => x.at === now).map(x => x.ref))].join(', ') || 'none';
+console.log(`${reaches.length} rivers' NOAA reaches: ${ok} new forecasts (NOAA run ${refs}), ${kept} kept from earlier runs, ${missing} with none.`);
+if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY,
+  `### NOAA 10-day forecasts\n\n| New | Kept from earlier | None |\n|---|---|---|\n| ${ok} | ${kept} | ${missing} |\n\nNOAA run: ${refs}\n`, { flag: 'a' });
