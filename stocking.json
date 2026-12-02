@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-02T15:44:55.906Z",
- "updated": "2026-12-01T17:37:34.290Z",
+ "checked": "2026-12-02T17:00:16.519Z",
+ "updated": "2026-12-02T17:00:16.519Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2291,7 +2291,7 @@
    "water": "Stone Mountain Creek"
   }
  ],
- "recentRange": "November 30 thru December 01, 2026",
+ "recentRange": "November 30 thru December 02, 2026",
  "aliases": {
   "Jackson|Tuckaseigee River": "Tuckasegee River",
   "Swain|Tuckaseigee River": "Tuckasegee River",
@@ -2320,15 +2320,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-02T15:44:55.906Z"
+   "at": "2026-12-02T17:00:16.519Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-02T15:44:55.906Z"
+   "at": "2026-12-02T17:00:16.519Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-02T15:44:55.906Z"
+   "at": "2026-12-02T17:00:16.519Z"
   }
  }
 }
