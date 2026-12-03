@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-03T13:14:58.818Z",
- "updated": "2026-12-02T17:00:16.519Z",
+ "checked": "2026-12-03T17:37:20.582Z",
+ "updated": "2026-12-03T17:37:20.582Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2235,63 +2235,9 @@
    "date": "2026-11-04",
    "county": "Swain",
    "water": "Tuckaseigee River"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-03",
-   "county": "Ashe",
-   "water": "Big Horse Creek"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-03",
-   "county": "Clay",
-   "water": "Fires Creek"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-03",
-   "county": "Henderson",
-   "water": "North Mills River"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-03",
-   "county": "Jackson",
-   "water": "Tuckaseigee River"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-03",
-   "county": "Wilkes",
-   "water": "Elk Creek"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-03",
-   "county": "Wilkes",
-   "water": "Reddies River"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-02",
-   "county": "Ashe",
-   "water": "Helton Creek"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-02",
-   "county": "Wilkes",
-   "water": "East Prong Roaring River"
-  },
-  {
-   "seen": "2026-11-03T17:25:18.189Z",
-   "date": "2026-11-02",
-   "county": "Wilkes",
-   "water": "Stone Mountain Creek"
   }
  ],
- "recentRange": "November 30 thru December 02, 2026",
+ "recentRange": "November 30 thru December 03, 2026",
  "aliases": {
   "Jackson|Tuckaseigee River": "Tuckasegee River",
   "Swain|Tuckaseigee River": "Tuckasegee River",
@@ -2320,15 +2266,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-03T13:14:58.818Z"
+   "at": "2026-12-03T17:37:20.582Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-03T13:14:58.818Z"
+   "at": "2026-12-03T17:37:20.582Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-03T13:14:58.818Z"
+   "at": "2026-12-03T17:37:20.582Z"
   }
  }
 }
