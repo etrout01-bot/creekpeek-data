@@ -5,7 +5,10 @@
       "name": "Sample Fly Shop",
       "test": true,
       "type": "river",
-      "rivers": ["03513000", "nwm:19735571"],
+      "rivers": [
+        "03513000"
+      ],
+      "weight": 1,
       "start": "2026-11-19",
       "end": "2027-12-31",
       "logo": "partners/sample-fly-shop.png",
@@ -21,27 +24,61 @@
         "text": "Sample report: blue-winged olives midday, midges early. Try a #18 BWO emerger in the slower runs."
       },
       "placements": {
-        "card": ["now", "rules", "favorites"],
-        "hatch": ["now"],
-        "buttons": ["shop", "podcast", "phone", "directions"]
+        "card": [
+          "now",
+          "rules",
+          "favorites"
+        ],
+        "hatch": [
+          "now"
+        ],
+        "buttons": [
+          "shop",
+          "podcast",
+          "phone",
+          "directions"
+        ]
       },
-      "notes": "Test entry. Shows only on phones with partner test mode on."
+      "notes": "Test entry, option A example (one river, weight 1). Shows only on phones with partner test mode on."
     },
     {
       "id": "sample-outfitter",
-      "name": "Sample Watershed Outfitter",
+      "name": "Sample Outfitter",
       "test": true,
-      "type": "watershed",
-      "watersheds": ["tuckasegee"],
+      "type": "river",
+      "rivers": [
+        "03513000",
+        "03512000",
+        "nwm:19728612",
+        "03510577",
+        "nwm:19730010",
+        "nwm:19735571"
+      ],
+      "weight": 2,
       "start": "2026-11-19",
       "end": "2027-12-31",
       "logo": "partners/sample-outfitter.png",
-      "tagline": "Guided trips across the Tuckasegee basin",
+      "tagline": "Guided trips on the Tuck, the Oconaluftee and the Nantahala",
       "links": {
         "shop": "https://example.com/outfitter",
         "book": "https://example.com/book"
       },
-      "notes": "Test entry. Shares Bryson City with Sample Fly Shop 2 to 1, and covers every water in the Tuckasegee basin."
+      "notes": "Test entry, option B example (up to 10 rivers, weight 2). Shares Bryson City with the two other samples."
+    },
+    {
+      "id": "sample-statewide",
+      "name": "Sample Statewide Outfitter",
+      "test": true,
+      "type": "all",
+      "weight": 3,
+      "start": "2026-12-03",
+      "end": "2027-12-31",
+      "tagline": "Guides on trout water all over North Carolina",
+      "links": {
+        "shop": "https://example.com/statewide",
+        "book": "https://example.com/statewide/book"
+      },
+      "notes": "Test entry, option C example (every river, weight 3). Needs app 2.1; older apps skip it."
     }
   ]
 }

@@ -15,7 +15,7 @@ Creek Peek reads `partners.json` from this repository, along with the logos in t
 |---|---|---|
 | `id` | yes | Short name, lower-case letters, numbers and dashes: `brevard-fly-shop`. Never reuse one; it's how view counts are kept. |
 | `name` | yes | Shown on the card, 60 characters at most. |
-| `type` | yes | `"river"` or `"watershed"`. |
+| `type` | yes | `"river"` (options A and B: the rivers listed) or `"all"` (option C: every river in Creek Peek; needs app 2.1). `"watershed"` (every water in a basin) still works but is no longer sold. |
 | `rivers` | river partners | List of river ids: `["03441000", "nwm:22164234"]`. Look them up in **RIVER-IDS.md**, or open the river in Creek Peek, tap Share, and copy the part after `?river=`. |
 | `watersheds` | watershed partners | List of basin ids: `["upper-french-broad"]`. The basins are listed in RIVER-IDS.md. A watershed partner covers every water in the basin. |
 | `start`, `end` | no | Dates it runs, like `"2026-12-01"`. It appears on `start` and disappears after `end` on its own. Leave either out for no limit. |
@@ -24,7 +24,7 @@ Creek Peek reads `partners.json` from this repository, along with the logos in t
 | `links` | no | Any of: `shop`, `podcast`, `book` (web addresses starting with `https://`), `phone` (`"828-555-0100"`), `directions` (`"35.2338,-82.7343"`: in Google Maps, right-click the shop and click the numbers to copy them). |
 | `hatch` | no | `{ "updated": "2026-11-19", "text": "…" }`, 400 characters at most. Update the date with each new report. |
 | `placements` | no | Where things show (below). Leave it out for the standard package. |
-| `weight` | no | Share of the rotation. Standard: watershed 2, river 1. Use any number from 0.1 to 10. |
+| `weight` | no | Share of the rotation, matching the option the shop bought: **A (one river) 1, B (up to 10 rivers) 2, C (every river) 3**. Without it: river 1, watershed 2, all 3, so **always set `"weight": 2` for an option B shop**. Any number from 0.1 to 10. |
 | `test` | no | `true` = only phones in partner test mode show it. |
 | `notes` | no | For you (billing, contact). The app ignores it. |
 
@@ -45,9 +45,9 @@ Creek Peek reads `partners.json` from this repository, along with the logos in t
 
 ## Who shows up where
 
-- One partner shows on a river at a time. The pool is the river's own partners plus its basin's watershed partners.
-- Each phone picks one partner per river per day and keeps it all day. Different people get different picks, so on any day each shop is seen by some anglers.
-- Over many anglers, the shares follow `weight`. With the standard weights, a watershed partner is shown about twice as often as a river partner on the same river.
+- One partner shows on a river at a time. The pool is the river's own partners, its basin's watershed partners and every `"all"` partner.
+- From app 2.1 (Dec 2026), the app picks again each time a river is opened (or the refresh button is tapped), and keeps that pick while the river is on screen. Open a river a few times to see the shops take turns. (App 2.0 and older pick once per river per phone per day.)
+- The shares follow `weight`. With A 1, B 2 and C 3: an A shop sharing a river with a C shop shows 1 time in 4; A with B, 1 in 3; B with C, 2 in 5; all three, 1 in 6, 2 in 6 and 3 in 6.
 
 ## Partner test mode
 
