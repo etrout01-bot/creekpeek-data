@@ -31,7 +31,10 @@ data.partners.forEach((p, i) => {
   else if (ids.has(p.id)) fail(at, `"id" ${p.id} is used twice`); else ids.add(p.id);
   if (typeof p.name !== 'string' || !p.name.trim()) fail(at, '"name" is missing'); else if (p.name.length > 60) fail(at, '"name" is over 60 characters');
   if (p.test !== undefined && typeof p.test !== 'boolean') fail(at, '"test" must be true or false (no quotes)');
-  if (p.type !== 'river' && p.type !== 'watershed') fail(at, '"type" must be "river" or "watershed"');
+  if (!['river', 'watershed', 'all'].includes(p.type)) fail(at, '"type" must be "river", "all" or "watershed"');
+  if (p.type === 'all') {
+    if (p.rivers !== undefined || p.watersheds !== undefined) warn(at, '"rivers" and "watersheds" are ignored for an every-river ("all") partner');
+  }
   if (p.type === 'river') {
     if (!Array.isArray(p.rivers) || !p.rivers.length) fail(at, 'a river partner needs "rivers": [ "<river id>", … ]');
     else p.rivers.forEach(r => { if (!targets.rivers[r]) fail(at, `unknown river id "${r}". Look it up in RIVER-IDS.md`); });
@@ -89,8 +92,8 @@ data.partners.forEach((p, i) => {
 
 // A summary of who is showing where, for a quick look in the GitHub log.
 const show = live.map(p => {
-  const where = p.type === 'river' ? p.rivers.map(r => targets.rivers[r][0]).join('; ') : p.watersheds.map(b => `${targets.basins[b]} basin`).join('; ');
-  const w = p.weight ?? (p.type === 'watershed' ? 2 : 1);
+  const where = p.type === 'all' ? 'every river' : p.type === 'river' ? p.rivers.map(r => targets.rivers[r][0]).join('; ') : p.watersheds.map(b => `${targets.basins[b]} basin`).join('; ');
+  const w = p.weight ?? (p.type === 'all' ? 3 : p.type === 'watershed' ? 2 : 1);
   return `  ${p.test ? '[test] ' : ''}${p.name} (${p.type}, weight ${w}): ${where}`;
 });
 console.log(`partners.json: ${data.partners.length} entr${data.partners.length === 1 ? 'y' : 'ies'}, ${live.length} showing today${show.length ? ':\n' + show.join('\n') : ''}`);

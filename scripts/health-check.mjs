@@ -95,6 +95,10 @@ check('USGS', 'Sensor readings (latest values)', async () => {
   return `${j.features.length} value(s)`;
 });
 
+// Creek Peek's own copy of NOAA's 10-day forecasts (written by save-forecasts.mjs in this repository).
+let savedP = null;
+const savedForecasts = () => (savedP ||= readFile(new URL('../forecasts.json', import.meta.url), 'utf8').then(JSON.parse));
+
 // NOAA National Water Model and river forecasts
 for (const m of MODELED) {
   check('NOAA', `Modeled flow now: ${m.name}`, async () => {
@@ -118,11 +122,27 @@ check('NOAA', '10-day flow forecast (medium range)', async () => {
   const res = [];
   for (const r of [...GAUGES, ...MODELED]) res.push(await medium(r.reach).catch(() => null));
   const ok = res.filter(Boolean);
-  if (!ok.length) throw new Error('empty for every sample river (blend and medium range): days 2-6 of the 3-day card and My Trips show "No flow forecast"');
+  if (!ok.length) {
+    // NOAA is empty (it often is for hours in the daytime). App 2.1+ then uses Creek Peek's saved copy (forecasts.json),
+    // so this is only a warning while that copy still reaches 2+ days ahead for the sample rivers.
+    const saved = await savedForecasts().catch(() => null);
+    const ahead = [...GAUGES, ...MODELED].map(r => saved && saved.reaches && saved.reaches[r.reach]).filter(Boolean)
+      .map(x => (x.t0 + (x.q.length - 1) * (x.dt || 1) * HOUR - Date.now()) / 864e5);
+    if (ahead.length && Math.min(...ahead) >= 2) throw new Warn(`NOAA is empty for every sample river; app 2.1+ uses Creek Peek's saved copy (forecasts.json, NOAA's ${String(saved.reaches[MODELED[0].reach]?.ref || '').slice(0, 13).replace('T', ' ')}Z run), about ${Math.min(...ahead).toFixed(1)} days ahead`);
+    throw new Error('empty for every sample river (blend and medium range), and the saved copy (forecasts.json) is missing or too old: days 2-6 of the 3-day card and My Trips show "No flow forecast"');
+  }
   const days = Math.min(...ok.map(x => (x.last - Date.now()) / 864e5));
   if (ok.length < res.length) throw new Warn(`empty for ${res.length - ok.length} of ${res.length} sample rivers`);
   if (days < 3) throw new Warn(`only reaches ${days.toFixed(1)} days ahead`);
   return `from ${[...new Set(ok.map(x => x.src))].join(' / ')}, about ${days.toFixed(1)} days ahead`;
+});
+check('Data', 'Saved NOAA forecasts (forecasts.json)', async () => {
+  const d = await savedForecasts();
+  const rs = Object.values(d.reaches || {}); if (!rs.length) throw new Error('no reaches in forecasts.json');
+  const newest = Math.max(...rs.map(x => x.at || 0)), made = Date.parse(d.made);
+  if (Date.now() - newest > 48 * HOUR) throw new Error(`newest saved forecast is ${ago(newest)}: the app has no backup when NOAA is empty`);
+  if (!isFinite(made) || Date.now() - made > 12 * HOUR) throw new Warn(`the save-forecasts job last ran ${isFinite(made) ? ago(made) : 'at an unknown time'} (check the cron-job.org job)`);
+  return `${rs.length} reaches; job ran ${ago(made)}, ${d.ok} new from NOAA, ${d.kept} kept, newest ${ago(newest)}`;
 });
 check('NOAA', 'Official NWS river forecast (Tuckasegee at Bryson City)', async () => {
   const j = await get(`https://api.water.noaa.gov/nwps/v1/gauges/${GAUGES[0].official}/stageflow/forecast`);
