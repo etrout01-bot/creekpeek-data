@@ -63,6 +63,16 @@
         "shop": "https://example.com/outfitter",
         "book": "https://example.com/book"
       },
+      "placements": {
+        "card": [
+          "now",
+          "rules",
+          "favorites"
+        ],
+        "hatch": [
+          "now"
+        ]
+      },
       "notes": "Test entry, option B example (up to 10 rivers, weight 2). Shares Bryson City with the two other samples."
     },
     {
@@ -77,6 +87,16 @@
       "links": {
         "shop": "https://example.com/statewide",
         "book": "https://example.com/statewide/book"
+      },
+      "placements": {
+        "card": [
+          "now",
+          "rules",
+          "favorites"
+        ],
+        "hatch": [
+          "now"
+        ]
       },
       "notes": "Test entry, option C example (every river, weight 3). Needs app 2.1; older apps skip it."
     }
