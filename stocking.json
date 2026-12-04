@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-04T11:07:19.003Z",
- "updated": "2026-12-03T17:37:20.582Z",
+ "checked": "2026-12-04T17:37:21.369Z",
+ "updated": "2026-12-04T17:37:21.369Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2237,7 +2237,7 @@
    "water": "Tuckaseigee River"
   }
  ],
- "recentRange": "November 30 thru December 03, 2026",
+ "recentRange": "November 30 thru December 04, 2026",
  "aliases": {
   "Jackson|Tuckaseigee River": "Tuckasegee River",
   "Swain|Tuckaseigee River": "Tuckasegee River",
@@ -2266,15 +2266,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-04T11:07:19.003Z"
+   "at": "2026-12-04T17:37:21.369Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-04T11:07:19.003Z"
+   "at": "2026-12-04T17:37:21.369Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-04T11:07:19.003Z"
+   "at": "2026-12-04T17:37:21.369Z"
   }
  }
 }
