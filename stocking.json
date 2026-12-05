@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-05T11:07:41.461Z",
- "updated": "2026-12-04T19:37:19.386Z",
+ "checked": "2026-12-05T17:37:32.106Z",
+ "updated": "2026-12-05T17:37:32.106Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2169,51 +2169,9 @@
    "date": "2026-11-06",
    "county": "Surry",
    "water": "Mitchell River"
-  },
-  {
-   "seen": "2026-11-05T17:37:22.361Z",
-   "date": "2026-11-05",
-   "county": "Graham",
-   "water": "Big Snowbird Creek"
-  },
-  {
-   "seen": "2026-11-05T17:37:22.361Z",
-   "date": "2026-11-05",
-   "county": "Madison",
-   "water": "Big Laurel Creek"
-  },
-  {
-   "seen": "2026-11-05T17:37:22.361Z",
-   "date": "2026-11-05",
-   "county": "Madison",
-   "water": "Shelton Laurel Creek"
-  },
-  {
-   "seen": "2026-11-05T17:37:22.361Z",
-   "date": "2026-11-05",
-   "county": "Madison",
-   "water": "Spring Creek"
-  },
-  {
-   "seen": "2026-11-05T17:37:22.361Z",
-   "date": "2026-11-05",
-   "county": "McDowell",
-   "water": "Catawba River"
-  },
-  {
-   "seen": "2026-11-05T17:37:22.361Z",
-   "date": "2026-11-05",
-   "county": "McDowell",
-   "water": "Curtis Creek"
-  },
-  {
-   "seen": "2026-11-05T17:37:22.361Z",
-   "date": "2026-11-05",
-   "county": "McDowell",
-   "water": "Mill Creek"
   }
  ],
- "recentRange": "November 30 thru December 04, 2026",
+ "recentRange": "November 30 thru December 05, 2026",
  "aliases": {
   "Jackson|Tuckaseigee River": "Tuckasegee River",
   "Swain|Tuckaseigee River": "Tuckasegee River",
@@ -2242,15 +2200,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-05T11:07:41.461Z"
+   "at": "2026-12-05T17:37:32.106Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-05T11:07:41.461Z"
+   "at": "2026-12-05T17:37:32.106Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-05T11:07:41.461Z"
+   "at": "2026-12-05T17:37:32.106Z"
   }
  }
 }
