@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-06T02:40:30.459Z",
- "updated": "2026-12-05T17:37:32.106Z",
+ "checked": "2026-12-06T11:07:19.334Z",
+ "updated": "2026-12-06T11:07:19.334Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2171,7 +2171,7 @@
    "water": "Mitchell River"
   }
  ],
- "recentRange": "November 30 thru December 05, 2026",
+ "recentRange": "November 30 thru December 04, 2026",
  "aliases": {
   "Jackson|Tuckaseigee River": "Tuckasegee River",
   "Swain|Tuckaseigee River": "Tuckasegee River",
@@ -2200,15 +2200,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-06T02:40:30.459Z"
+   "at": "2026-12-06T11:07:19.334Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-06T02:40:30.459Z"
+   "at": "2026-12-06T11:07:19.334Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-06T02:40:30.459Z"
+   "at": "2026-12-06T11:07:19.334Z"
   }
  }
 }
