@@ -136,6 +136,10 @@
   "2026-11-02|Wilkes|Stone Mountain Creek|Delayed Harvest": {
    "at": "2026-11-15T17:37:27.143Z",
    "skipped": "first run"
+  },
+  "2026-12-10|Cherokee|Apalachia Lake|Hatchery Supported": {
+   "at": "2026-12-10T17:37:30.554Z",
+   "waters": []
   }
  }
 }
