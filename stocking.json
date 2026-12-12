@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-12T17:37:19.311Z",
- "updated": "2026-12-12T17:37:19.311Z",
+ "checked": "2026-12-12T19:37:21.584Z",
+ "updated": "2026-12-12T19:37:21.584Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2103,24 +2103,6 @@
    "date": "2026-11-13",
    "county": "Mitchell",
    "water": "North Toe River"
-  },
-  {
-   "seen": "2026-11-12T17:37:20.053Z",
-   "date": "2026-11-12",
-   "county": "Ashe",
-   "water": "South Fork New River"
-  },
-  {
-   "seen": "2026-11-12T17:37:20.053Z",
-   "date": "2026-11-12",
-   "county": "Ashe",
-   "water": "Trout Lake"
-  },
-  {
-   "seen": "2026-11-12T17:37:20.053Z",
-   "date": "2026-11-12",
-   "county": "Surry",
-   "water": "Ararat River"
   }
  ],
  "recentRange": "December 07 thru December 12, 2026",
@@ -2152,15 +2134,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-12T17:37:19.311Z"
+   "at": "2026-12-12T19:37:21.584Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-12T17:37:19.311Z"
+   "at": "2026-12-12T19:37:21.584Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-12T17:37:19.311Z"
+   "at": "2026-12-12T19:37:21.584Z"
   }
  }
 }
