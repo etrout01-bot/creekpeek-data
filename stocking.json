@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-13T02:41:50.437Z",
- "updated": "2026-12-12T19:37:21.584Z",
+ "checked": "2026-12-13T07:02:02.046Z",
+ "updated": "2026-12-13T07:02:02.046Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2105,7 +2105,7 @@
    "water": "North Toe River"
   }
  ],
- "recentRange": "December 07 thru December 12, 2026",
+ "recentRange": "December 07 thru December 11, 2026",
  "aliases": {
   "Jackson|Tuckaseigee River": "Tuckasegee River",
   "Swain|Tuckaseigee River": "Tuckasegee River",
@@ -2134,15 +2134,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-13T02:41:50.437Z"
+   "at": "2026-12-13T07:02:02.046Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-13T02:41:50.437Z"
+   "at": "2026-12-13T07:02:02.046Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-13T02:41:50.437Z"
+   "at": "2026-12-13T07:02:02.046Z"
   }
  }
 }
