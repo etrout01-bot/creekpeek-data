@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-13T17:37:19.137Z",
- "updated": "2026-12-13T07:02:02.046Z",
+ "checked": "2026-12-13T19:37:16.773Z",
+ "updated": "2026-12-13T19:37:16.773Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2097,12 +2097,6 @@
    "date": "2026-12-10",
    "county": "Cherokee",
    "water": "Apalachia Lake"
-  },
-  {
-   "seen": "2026-11-13T17:37:20.565Z",
-   "date": "2026-11-13",
-   "county": "Mitchell",
-   "water": "North Toe River"
   }
  ],
  "recentRange": "December 07 thru December 11, 2026",
@@ -2134,15 +2128,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-13T17:37:19.137Z"
+   "at": "2026-12-13T19:37:16.773Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-13T17:37:19.137Z"
+   "at": "2026-12-13T19:37:16.773Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-13T17:37:19.137Z"
+   "at": "2026-12-13T19:37:16.773Z"
   }
  }
 }
