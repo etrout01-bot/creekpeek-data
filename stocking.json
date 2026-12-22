@@ -1,7 +1,7 @@
 {
  "version": 1,
- "checked": "2026-12-22T11:07:34.358Z",
- "updated": "2026-12-21T17:37:29.018Z",
+ "checked": "2026-12-22T17:38:35.376Z",
+ "updated": "2026-12-22T17:38:35.376Z",
  "schedule": [
   {
    "county": "Cumberland",
@@ -2099,7 +2099,7 @@
    "water": "Apalachia Lake"
   }
  ],
- "recentRange": "December 21, 2026",
+ "recentRange": "December 21 thru December 22, 2026",
  "aliases": {
   "Jackson|Tuckaseigee River": "Tuckasegee River",
   "Swain|Tuckaseigee River": "Tuckasegee River",
@@ -2128,15 +2128,15 @@
  "status": {
   "schedule": {
    "ok": true,
-   "at": "2026-12-22T11:07:34.358Z"
+   "at": "2026-12-22T17:38:35.376Z"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2026-12-22T11:07:34.358Z"
+   "at": "2026-12-22T17:38:35.376Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2026-12-22T11:07:34.358Z"
+   "at": "2026-12-22T17:38:35.376Z"
   }
  }
 }
