@@ -11,7 +11,7 @@ and writes the results to `health.json`.
 | USGS | Latest flow at 3 sample gauges (Tuckasegee, Davidson, Oconaluftee) | Only if **none** is reporting |
 | USGS | Gauge details, normal flows (Low/Normal/High colors), sensor readings | Yes (sensors: warning) |
 | NOAA | Modeled flow now (Raven Fork, Deep Creek) | Yes |
-| NOAA | 18-hour and 10-day flow forecasts | Yes if empty for every sample river |
+| NOAA | 18-hour and 10-day flow forecasts | 18-hour: yes if empty for every sample river. 10-day: OK while the saved copy is recent (NOAA is empty most of the day), warning if it's over 20 hours old, yes if it's missing |
 | NOAA | Official NWS forecast for the Tuckasegee | Warning only (the app falls back to the model) |
 | NWS | Weather: hourly, daily (Next 3 days, trip weather) and rain amounts | Yes |
 | Rain | Rain that fell (Iowa State Mesonet) | Warning only |
