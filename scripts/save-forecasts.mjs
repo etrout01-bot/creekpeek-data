@@ -1,13 +1,17 @@
 // Creek Peek: save NOAA's 10-day river forecasts while they're available (runs from .github/workflows/save-forecasts.yml).
 //
-// Why: NOAA's public API (api.water.noaa.gov) drops its 10-day National Water Model forecasts ("medium range")
-// for most of the day: seen Nov 30 and Dec 1, 2026, present overnight and early morning, empty from about
-// 9 AM Eastern into the evening. This job asks for them a few times overnight and early morning and keeps the
-// last good one for every river in the Creek Peek list in forecasts.json, which the app can fall back on.
+// Why: NOAA's public API (api.water.noaa.gov) only serves each 10-day National Water Model run ("medium range")
+// for an hour or so after it's posted, then comes back empty (seen since Nov 30, 2026). NOAA makes a run four
+// times a day (00Z, 06Z, 12Z, 18Z). This job runs every hour, catches each run while it's there, and keeps the
+// newest one for every river in the Creek Peek list in forecasts.json, which the app falls back on.
+//
+// Light on NOAA: each hour it first asks about 3 sample rivers. Only when NOAA has a newer run than the newest one
+// saved does it ask for every river (one request each, a second only when the blend is empty, four at a time with
+// a short pause). Most hours that's 3 to 6 small requests and no change to forecasts.json.
+// FULL=1 (or "Run workflow" with "Ask for every river" ticked) skips the sample check.
 //
 // Reads the same series the app reads (index.html nwmMedium): medium_range_blend, else medium_range (its mean or
-// series, else the average of the ensemble members). Light on NOAA: one request per river (a second only when the
-// blend is empty), four at a time with a short pause, a few runs a day.
+// series, else the average of the ensemble members).
 //
 // forecasts.json: { made, ok, kept, missing, reaches: { "<reach>": { ref, src, at, t0, dt, q } } }
 //   ref = NOAA's run time; at = when this job got it; t0 = first forecast hour (ms); dt = hours between values;
@@ -60,6 +64,24 @@ const list = JSON.parse(await readFile('forecast-reaches.json', 'utf8')).reaches
 let old = {}; try { old = JSON.parse(await readFile('forecasts.json', 'utf8')).reaches || {}; } catch (e) {}
 const now = Date.now(), out = {}, reaches = Object.keys(list);
 let ok = 0, kept = 0, missing = 0, i = 0;
+
+// Is there a NOAA run newer than the newest one saved? Ask about a few sample rivers first.
+const refMs = x => Date.parse((x && x.ref) || '') || 0;
+const savedNewest = Math.max(0, ...Object.values(old).map(refMs));
+if (process.env.FULL !== '1' && process.env.FULL !== 'true' && savedNewest) {
+  const probe = [];
+  for (const r of reaches.slice(0, 3)) { probe.push(await medium(r).catch(() => null)); await sleep(PAUSE_MS); }
+  const got = probe.filter(Boolean), noaaNewest = Math.max(0, ...got.map(refMs));
+  const stamp = t => t ? new Date(t).toISOString().slice(0, 13) + 'Z' : 'none';
+  if (!got.length || noaaNewest <= savedNewest) {
+    const why = got.length ? `NOAA's newest run (${stamp(noaaNewest)}) is already saved` : 'NOAA has no 10-day forecast right now';
+    console.log(`${why}; saved copy is NOAA's ${stamp(savedNewest)} run. Nothing to do.`);
+    if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY,
+      `### NOAA 10-day forecasts\n\n${why}. Saved copy: NOAA's ${stamp(savedNewest)} run. forecasts.json not changed.\n`, { flag: 'a' });
+    process.exit(0);
+  }
+  console.log(`NOAA has a newer run (${stamp(noaaNewest)}, saved: ${stamp(savedNewest)}). Asking for every river.`);
+}
 
 async function worker() {
   while (i < reaches.length) {

@@ -123,12 +123,13 @@ check('NOAA', '10-day flow forecast (medium range)', async () => {
   for (const r of [...GAUGES, ...MODELED]) res.push(await medium(r.reach).catch(() => null));
   const ok = res.filter(Boolean);
   if (!ok.length) {
-    // NOAA is empty (it often is for hours in the daytime). App 2.1+ then uses Creek Peek's saved copy (forecasts.json),
-    // so this is only a warning while that copy still reaches 2+ days ahead for the sample rivers.
+    // NOAA is empty (it is most of the day: it serves each run for only an hour or so). App 2.1+ then uses Creek Peek's
+    // saved copy (forecasts.json): OK while that copy is from a NOAA run in the last 20 hours and reaches 2+ days ahead,
+    // a warning if it's older but still reaches 2+ days, a failure if it's missing or too short.
     const saved = await savedForecasts().catch(() => null);
     const ahead = [...GAUGES, ...MODELED].map(r => saved && saved.reaches && saved.reaches[r.reach]).filter(Boolean)
       .map(x => (x.t0 + (x.q.length - 1) * (x.dt || 1) * HOUR - Date.now()) / 864e5);
-    if (ahead.length && Math.min(...ahead) >= 2) throw new Warn(`NOAA is empty for every sample river; app 2.1+ uses Creek Peek's saved copy (forecasts.json, NOAA's ${String(saved.reaches[MODELED[0].reach]?.ref || '').slice(0, 13).replace('T', ' ')}Z run), about ${Math.min(...ahead).toFixed(1)} days ahead`);
+    if (ahead.length && Math.min(...ahead) >= 2) { const sr = Math.max(...[...GAUGES, ...MODELED].map(r => Date.parse(saved.reaches[r.reach]?.ref || '') || 0)); if (Date.now() - sr <= 20 * HOUR) return `NOAA is empty right now (normal between runs); the app uses Creek Peek's saved copy of NOAA's ${new Date(sr).toISOString().slice(0, 13)}Z run, about ${Math.min(...ahead).toFixed(1)} days ahead`; throw new Warn(`NOAA is empty for every sample river; app 2.1+ uses Creek Peek's saved copy (forecasts.json, NOAA's ${String(saved.reaches[MODELED[0].reach]?.ref || '').slice(0, 13).replace('T', ' ')}Z run), about ${Math.min(...ahead).toFixed(1)} days ahead`); }
     throw new Error('empty for every sample river (blend and medium range), and the saved copy (forecasts.json) is missing or too old: days 2-6 of the 3-day card and My Trips show "No flow forecast"');
   }
   const days = Math.min(...ok.map(x => (x.last - Date.now()) / 864e5));
@@ -139,10 +140,12 @@ check('NOAA', '10-day flow forecast (medium range)', async () => {
 check('Data', 'Saved NOAA forecasts (forecasts.json)', async () => {
   const d = await savedForecasts();
   const rs = Object.values(d.reaches || {}); if (!rs.length) throw new Error('no reaches in forecasts.json');
+  // The job runs hourly but only rewrites forecasts.json when NOAA has a new run, so judge by the NOAA run saved.
   const newest = Math.max(...rs.map(x => x.at || 0)), made = Date.parse(d.made);
+  const run = Math.max(...rs.map(x => Date.parse(x.ref || '') || 0)), runTxt = run ? `NOAA's ${new Date(run).toISOString().slice(0, 13)}Z run` : 'an unknown NOAA run';
   if (Date.now() - newest > 48 * HOUR) throw new Error(`newest saved forecast is ${ago(newest)}: the app has no backup when NOAA is empty`);
-  if (!isFinite(made) || Date.now() - made > 12 * HOUR) throw new Warn(`the save-forecasts job last ran ${isFinite(made) ? ago(made) : 'at an unknown time'} (check the cron-job.org job)`);
-  return `${rs.length} reaches; job ran ${ago(made)}, ${d.ok} new from NOAA, ${d.kept} kept, newest ${ago(newest)}`;
+  if (!run || Date.now() - run > 20 * HOUR) throw new Warn(`newest saved forecast is ${runTxt} (${run ? ago(run) : 'unknown age'}); NOAA makes one every 6 hours, so the hourly save-forecasts job may be missing them`);
+  return `${rs.length} reaches from ${runTxt} (${ago(run)}); saved ${ago(made)}, ${d.ok} new, ${d.kept} kept`;
 });
 check('NOAA', 'Official NWS river forecast (Tuckasegee at Bryson City)', async () => {
   const j = await get(`https://api.water.noaa.gov/nwps/v1/gauges/${GAUGES[0].official}/stageflow/forecast`);
@@ -169,7 +172,9 @@ check('NWS', 'Weather: point lookup, hourly, daily and rain grid', async () => {
 // Iowa State Mesonet (rain that fell)
 check('Rain', 'Rain that fell (Iowa State Mesonet, radar estimate)', async () => {
   const ymd = d => d.toISOString().slice(0, 10), g = GAUGES[0];
-  const j = await get(`https://mesonet.agron.iastate.edu/iemre/multiday/${ymd(new Date(Date.now() - 3 * 864e5))}/${ymd(new Date())}/${g.lat.toFixed(3)}/${g.lon.toFixed(3)}/json`);
+  // Only a warning either way: if Iowa State is down, the app just leaves out the "Rain that fell" box.
+  const j = await get(`https://mesonet.agron.iastate.edu/iemre/multiday/${ymd(new Date(Date.now() - 3 * 864e5))}/${ymd(new Date())}/${g.lat.toFixed(3)}/${g.lon.toFixed(3)}/json`)
+    .catch(e => { throw new Warn(`${e.message} (the Now tab's "Rain that fell" box is left out until it's back)`); });
   const n = ((j && j.data) || []).filter(x => typeof x.mrms_precip_in === 'number').length;
   if (!n) throw new Warn('no rainfall values returned (the Now tab\'s "Rain that fell" box would be blank)');
   return `${n} days with values`;
