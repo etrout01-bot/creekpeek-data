@@ -1,15 +1,19 @@
 name: Save NOAA forecasts
 
 # Saves NOAA's 10-day river forecasts for every river in the Creek Peek list to forecasts.json, while NOAA's
-# API has them (overnight and early morning; it drops them for most of the day). See FORECASTS.md.
+# API has them (it serves each run for only an hour or so after it's posted). See FORECASTS.md.
 
 on:
   schedule:
-    # Times are UTC: 12:37, 3:37, 6:37 and 8:07 AM Eastern in winter (an hour later in summer).
-    # Odd minutes because GitHub delays top-of-hour schedules most.
-    - cron: '37 5,8,11 * * *'
-    - cron: '7 13 * * *'
+    # Every hour at :41. Most runs only ask NOAA about 3 sample rivers and change nothing; when NOAA has a new run,
+    # the job saves it for every river. Odd minutes because GitHub delays top-of-hour schedules most.
+    - cron: '41 * * * *'
   workflow_dispatch:         # adds a "Run workflow" button on the Actions tab
+    inputs:
+      full:
+        description: 'Ask for every river (skip the sample check)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,6 +35,8 @@ jobs:
 
       - name: Get NOAA's 10-day forecasts
         run: node scripts/save-forecasts.mjs
+        env:
+          FULL: ${{ inputs.full && '1' || '' }}
 
       - name: Save forecasts.json
         run: |
