@@ -147,6 +147,23 @@ check('Data', 'Saved NOAA forecasts (forecasts.json)', async () => {
   if (!run || Date.now() - run > 20 * HOUR) throw new Warn(`newest saved forecast is ${runTxt} (${run ? ago(run) : 'unknown age'}); NOAA makes one every 6 hours, so the hourly save-forecasts job may be missing them`);
   return `${rs.length} reaches from ${runTxt} (${ago(run)}); saved ${ago(made)}, ${d.ok} new, ${d.kept} kept`;
 });
+// forecast-runs.json: when the hourly save-forecasts job first got each NOAA run. Warns if one was missed.
+check('Data', 'NOAA run log (forecast-runs.json)', async () => {
+  let log; try { log = JSON.parse(await readFile(new URL('../forecast-runs.json', import.meta.url), 'utf8')); }
+  catch (e) { throw new Warn('forecast-runs.json is missing or unreadable'); }
+  const et = t => new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const hourly = (log.runs || []).filter(x => x.checks === 'hourly');
+  if (!hourly.length) return `${(log.runs || []).length} runs logged from the old schedule; waiting for the first hourly one`;
+  // Every 6-hour NOAA run since the first hourly entry, and old enough (12 h) that the job should have it by now.
+  const have = new Set(log.runs.map(x => x.run)), first = Date.parse(hourly[0].run), missed = [];
+  for (let t = first; t <= Date.now() - 12 * HOUR; t += 6 * HOUR)
+    if (t > Date.now() - 3 * 864e5 && !have.has(new Date(t).toISOString().replace('.000', ''))) missed.push(new Date(t).toISOString().slice(0, 13) + 'Z');
+  const week = hourly.filter(x => Date.parse(x.run) > Date.now() - 7 * 864e5), d = week.map(x => x.after_h).sort((a, b) => a - b);
+  const typ = d.length ? `, NOAA's API had them ${d[Math.floor(d.length / 2)]} h after run time (${d[0]}-${d.at(-1)} h)` : '';
+  if (missed.length) throw new Warn(`missed NOAA's ${missed.join(', ')} run${missed.length > 1 ? 's' : ''}: the hourly check may be missing NOAA's window`);
+  const last = hourly.at(-1);
+  return `${week.length} hourly-caught runs in 7 days${typ}; latest ${last.run.slice(0, 13)}Z, got ${et(Date.parse(last.seen))} ET`;
+});
 check('NOAA', 'Official NWS river forecast (Tuckasegee at Bryson City)', async () => {
   const j = await get(`https://api.water.noaa.gov/nwps/v1/gauges/${GAUGES[0].official}/stageflow/forecast`);
   const issued = Date.parse(j.issuedTime);

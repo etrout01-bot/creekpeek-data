@@ -98,6 +98,23 @@ await Promise.all(Array.from({ length: PARALLEL }, worker));
 const sorted = Object.fromEntries(Object.keys(out).sort((a, b) => a - b).map(k => [k, out[k]]));
 await writeFile('forecasts.json', JSON.stringify({ made: new Date(now).toISOString(), ok, kept, missing, reaches: sorted }) + '\n');
 const refs = [...new Set(Object.values(out).filter(x => x.at === now).map(x => x.ref))].join(', ') || 'none';
+
+// forecast-runs.json: one line per NOAA run, saying when this job first got it. Builds a record of when NOAA's API
+// actually serves each run, to tune the schedule later. Only written when there's a new run (no extra commits).
+// { runs: [{ run, seen, after_h, rivers, src, checks }] }  run = NOAA's run time, seen = when this job got it,
+// after_h = hours between the two, checks = 'hourly' (this job) or 'few a day' (seeded from the old schedule).
+const newRuns = Object.values(out).filter(x => x.at === now && x.ref);
+if (newRuns.length) {
+  const run = newRuns.map(x => x.ref).sort().at(-1);
+  let log = { runs: [] }; try { log = JSON.parse(await readFile('forecast-runs.json', 'utf8')); } catch (e) {}
+  if (!log.runs.some(x => x.run === run)) {
+    log.runs.push({ run, seen: new Date(now).toISOString().slice(0, 16) + 'Z', after_h: +((now - Date.parse(run)) / 3600e3).toFixed(1),
+      rivers: newRuns.filter(x => x.ref === run).length, src: newRuns.find(x => x.ref === run).src, checks: 'hourly' });
+    log.runs = log.runs.sort((a, b) => a.run.localeCompare(b.run)).slice(-240);   // about 60 days
+    log.about = "When Creek Peek's save-forecasts job first got each NOAA 10-day run. See FORECASTS.md.";
+    await writeFile('forecast-runs.json', JSON.stringify({ about: log.about, runs: log.runs }, null, 0).replace(/\},\{/g, '},\n{') + '\n');
+  }
+}
 console.log(`${reaches.length} rivers' NOAA reaches: ${ok} new forecasts (NOAA run ${refs}), ${kept} kept from earlier runs, ${missing} with none.`);
 if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY,
   `### NOAA 10-day forecasts\n\n| New | Kept from earlier | None |\n|---|---|---|\n| ${ok} | ${kept} | ${missing} |\n\nNOAA run: ${refs}\n`, { flag: 'a' });
