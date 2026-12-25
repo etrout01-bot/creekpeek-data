@@ -50,4 +50,5 @@
 {"run":"2026-12-24T00:00:00Z","seen":"2026-12-24T08:37Z","after_h":8.6,"rivers":264,"src":"blend","checks":"hourly"},
 {"run":"2026-12-24T06:00:00Z","seen":"2026-12-24T13:37Z","after_h":7.6,"rivers":264,"src":"blend","checks":"hourly"},
 {"run":"2026-12-24T12:00:00Z","seen":"2026-12-24T19:37Z","after_h":7.6,"rivers":264,"src":"blend","checks":"hourly"},
-{"run":"2026-12-24T18:00:00Z","seen":"2026-12-25T01:37Z","after_h":7.6,"rivers":264,"src":"blend","checks":"hourly"}]}
+{"run":"2026-12-24T18:00:00Z","seen":"2026-12-25T01:37Z","after_h":7.6,"rivers":264,"src":"blend","checks":"hourly"},
+{"run":"2026-12-25T00:00:00Z","seen":"2026-12-25T08:37Z","after_h":8.6,"rivers":264,"src":"blend","checks":"hourly"}]}
