@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-31T10:37:42.525Z",
+  "checked": "2026-12-31T17:58:13.527Z",
   "ok": true,
   "retried": [],
   "summary": "All OK",
@@ -8,151 +8,156 @@
       "area": "USGS",
       "name": "Latest flow: Tuckasegee River at Bryson City",
       "level": "ok",
-      "detail": "1540 cfs, 23 min ago",
-      "ms": 254
+      "detail": "1310 cfs, 43 min ago",
+      "ms": 520
     },
     {
       "area": "USGS",
       "name": "Latest flow: Davidson River near Brevard",
       "level": "ok",
-      "detail": "176 cfs, 8 min ago",
-      "ms": 50
+      "detail": "172 cfs, 28 min ago",
+      "ms": 98
     },
     {
       "area": "USGS",
       "name": "Latest flow: Oconaluftee River at Birdtown",
       "level": "ok",
-      "detail": "361 cfs, 38 min ago",
-      "ms": 49
+      "detail": "347 cfs, 58 min ago",
+      "ms": 159
     },
     {
       "area": "USGS",
       "name": "Latest flow: at least one sample gauge is reporting",
       "level": "ok",
       "detail": "Tuckasegee River at Bryson City is reporting",
-      "ms": 39
+      "ms": 96
     },
     {
       "area": "USGS",
       "name": "Gauge details (location, drainage area)",
       "level": "ok",
       "detail": "TUCKASEGEE RIVER AT BRYSON CITY, NC",
-      "ms": 45
+      "ms": 100
     },
     {
       "area": "USGS",
       "name": "Normal flows (percentiles for today)",
       "level": "ok",
       "detail": "3 value sets",
-      "ms": 285
+      "ms": 326
     },
     {
       "area": "USGS",
       "name": "Sensor readings (latest values)",
       "level": "ok",
       "detail": "1 value(s)",
-      "ms": 49
+      "ms": 97
     },
     {
       "area": "NOAA",
       "name": "Modeled flow now: Raven Fork (lower, stocked)",
       "level": "ok",
-      "detail": "194.6 cfs, 1.6 h ago",
-      "ms": 299
+      "detail": "196 cfs, 2.0 h ago",
+      "ms": 283
     },
     {
       "area": "NOAA",
       "name": "Modeled flow now: Deep Creek (Smokies)",
       "level": "ok",
-      "detail": "50.1 cfs, 1.6 h ago",
-      "ms": 255
+      "detail": "51.6 cfs, 2.0 h ago",
+      "ms": 279
     },
     {
       "area": "NOAA",
       "name": "18-hour flow forecast (short range)",
       "level": "ok",
       "detail": "ok for all 5 sample rivers",
-      "ms": 781
+      "ms": 833
     },
     {
       "area": "NOAA",
       "name": "10-day flow forecast (medium range)",
       "level": "ok",
-      "detail": "NOAA is empty right now (normal between runs); the app uses Creek Peek's saved copy of NOAA's 2026-12-31T00Z run, about 9.6 days ahead",
-      "ms": 945
+      "detail": "NOAA is empty right now (normal between runs); the app uses Creek Peek's saved copy of NOAA's 2026-12-31T06Z run, about 8.0 days ahead",
+      "ms": 629
     },
     {
       "area": "Data",
       "name": "Saved NOAA forecasts (forecasts.json)",
       "level": "ok",
-      "detail": "264 reaches from NOAA's 2026-12-31T00Z run (10.6 h ago); saved 2.0 h ago, 264 new, 0 kept",
-      "ms": 1
+      "detail": "264 reaches from NOAA's 2026-12-31T06Z run (12.0 h ago); saved 5.3 h ago, 264 new, 0 kept",
+      "ms": 0
     },
     {
       "area": "Data",
       "name": "NOAA run log (forecast-runs.json)",
       "level": "ok",
-      "detail": "27 hourly-caught runs in 7 days, NOAA's API had them 6.6 h after run time (6.4-8.6 h); latest 2026-12-31T00Z, got Dec 31, 3:37 AM ET",
-      "ms": 397
+      "detail": "27 hourly-caught runs in 7 days, NOAA's API had them 6.6 h after run time (6.4-8.6 h); latest 2026-12-31T06Z, got Dec 31, 7:37 AM ET",
+      "ms": 177
     },
     {
       "area": "NOAA",
       "name": "Official NWS river forecast (Tuckasegee at Bryson City)",
       "level": "ok",
-      "detail": "20 points, issued 21.6 h ago",
-      "ms": 221
+      "detail": "20 points, issued 4.3 h ago",
+      "ms": 104
     },
     {
       "area": "NWS",
       "name": "Weather: point lookup, hourly, daily and rain grid",
       "level": "ok",
       "detail": "156 hours, 14 periods, 33 rain blocks",
-      "ms": 581
+      "ms": 522
     },
     {
       "area": "Rain",
       "name": "Rain that fell (Iowa State Mesonet, radar estimate)",
       "level": "ok",
       "detail": "3 days with values",
-      "ms": 339
+      "ms": 207
     },
     {
       "area": "Data",
       "name": "Stocking data is fresh (stocking.json)",
       "level": "ok",
-      "detail": "checked 8.7 h ago, 35 confirmed stockings",
-      "ms": 1
+      "detail": "checked 21 min ago, 35 confirmed stockings",
+      "ms": 0
     },
     {
       "area": "Data",
       "name": "Partner file loads (partners.json)",
       "level": "ok",
       "detail": "3 partner entries",
-      "ms": 395
+      "ms": 422
     },
     {
       "area": "Website",
       "name": "creekpeek.netlify.app is up",
       "level": "ok",
       "detail": "version 2.1",
-      "ms": 1589
+      "ms": 1548
     },
     {
       "area": "Website",
       "name": "Old address redirects (ncriverinfo.netlify.app)",
       "level": "ok",
       "detail": "ok",
-      "ms": 422
+      "ms": 442
     },
     {
       "area": "App Store",
       "name": "iPhone app listing",
       "level": "ok",
       "detail": "version 2.1, released 2026-12-03",
-      "ms": 200
+      "ms": 261
     }
   ],
   "history": [
+    {
+      "at": "2026-12-31T17:58:13.527Z",
+      "fails": [],
+      "warns": 0
+    },
     {
       "at": "2026-12-31T10:37:42.525Z",
       "fails": [],
@@ -299,11 +304,6 @@
       "at": "2026-12-26T16:29:37.514Z",
       "fails": [],
       "warns": 1
-    },
-    {
-      "at": "2026-12-26T10:37:22.186Z",
-      "fails": [],
-      "warns": 0
     }
   ]
 }
