@@ -1,6 +1,6 @@
 {
  "version": 1,
- "checked": "2027-01-01T02:03:29.794Z",
+ "checked": "2027-01-01T11:07:20.545Z",
  "updated": "2026-12-31T17:37:36.639Z",
  "schedule": [
   {
@@ -2127,16 +2127,17 @@
  ],
  "status": {
   "schedule": {
-   "ok": true,
-   "at": "2027-01-01T02:03:29.794Z"
+   "ok": false,
+   "at": "2027-01-01T11:07:20.545Z",
+   "error": "schedule is not a PDF"
   },
   "delayedHarvest": {
    "ok": true,
-   "at": "2027-01-01T02:03:29.794Z"
+   "at": "2027-01-01T11:07:20.545Z"
   },
   "recentlyStocked": {
    "ok": true,
-   "at": "2027-01-01T02:03:29.794Z"
+   "at": "2027-01-01T11:07:20.545Z"
   }
  }
 }
