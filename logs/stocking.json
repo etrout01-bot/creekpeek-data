@@ -1,0 +1,14 @@
+{
+ "job": "update-stocking",
+ "about": "Problems seen by this Creek Peek job (open until a run without them). See LOGS.md.",
+ "entries": [
+  {
+   "source": "schedule",
+   "level": "warn",
+   "error": "schedule is not a PDF",
+   "first": "2027-01-02T17:20:45.096Z",
+   "last": "2027-01-02T17:20:45.096Z",
+   "runs": 1
+  }
+ ]
+}
