@@ -14,7 +14,8 @@ and writes the results to `health.json`.
 | NOAA | 18-hour and 10-day flow forecasts | 18-hour: yes if empty for every sample river. 10-day: OK while the saved copy is recent (NOAA is empty most of the day), warning if it's over 20 hours old, yes if it's missing |
 | NOAA | Official NWS forecast for the Tuckasegee | Warning only (the app falls back to the model) |
 | NWS | Weather: hourly, daily (Next 3 days, trip weather) and rain amounts | Yes |
-| Rain | Rain that fell (Iowa State Mesonet) | Warning only |
+| Rain | Rain that fell (NWS River Forecast Centers, observed): official radar + rain-gauge totals for the last 24 h and 3 days; planned as the app's main rain source in 3.0 | Warning only |
+| Rain | Rain that fell (Iowa State Mesonet): the app's source in 2.1; asked one year at a time when the dates cross Jan 1 (its service returns nothing for ranges that do), one retry after 5 s | Warning only |
 | Data | stocking.json updated in the last 30 hours, sources OK | Yes if stale (sources: warning) |
 | Data | partners.json loads, logos exist | Yes (logos: warning) |
 | Website | creekpeek.netlify.app up, sw.js version matches, Privacy/Support/Chart files load | Yes |
