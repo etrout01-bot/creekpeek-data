@@ -50,14 +50,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898741+github-actions[bot]@users.noreply.github.com"
-          git add stocking.json $(ls notified.json 2>/dev/null)
+          git add stocking.json $(ls notified.json logs/stocking.json 2>/dev/null)
           git diff --cached --quiet || git commit -m "Stocking data $(date -u +%Y-%m-%d)"
           git push origin "HEAD:$GITHUB_REF_NAME"
 
       - name: Report a failed source
         if: steps.run.outcome == 'failure'
         run: |
-          echo "::error::One or more NC Wildlife sources could not be read. The previous data was kept. See the 'status' section of stocking.json."
+          echo "::error::An NC Wildlife source has failed for more than a day. The previous data was kept. See logs/stocking.json and the 'status' section of stocking.json."
           exit 1
 
       - name: Report failed alerts
