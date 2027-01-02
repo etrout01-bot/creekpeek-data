@@ -197,14 +197,53 @@ check('NWS', 'Weather: point lookup, hourly, daily and rain grid', async () => {
 });
 
 // Iowa State Mesonet (rain that fell)
+// Rain that fell, source 1 (NWS, official): the River Forecast Centers' observed rain (radar + rain gauges, checked by
+// forecasters, ~4 km grid), the same estimate NWS river forecasts use. Rolling totals for the last 24 hours, 3 and 4
+// days. Cells with no data come back as "NoData" or -10000. Planned as the app's main rain source in 3.0.
+const QPE = 'https://mapservices.weather.noaa.gov/raster/rest/services/obs/rfc_qpe/MapServer/identify';
+const qpeAt = async (lat, lon) => {
+  const u = new URL(QPE);
+  for (const [k, v] of Object.entries({ geometry: `${lon},${lat}`, geometryType: 'esriGeometryPoint', sr: '4326', layers: 'all:28,40,44',
+    tolerance: '0', mapExtent: `${lon - 0.5},${lat - 0.5},${lon + 0.5},${lat + 0.5}`, imageDisplay: '100,100,96', returnGeometry: 'false', f: 'json' })) u.searchParams.set(k, v);
+  const j = await get(u.toString());
+  if (j && j.error) throw new Error(`NWS map service error: ${j.error.message || j.error.code}`);
+  const out = {};
+  for (const r of (j && j.results) || []) {
+    const m = r.layerName === 'Image' && /nws_precip_(last24hours|last3days|last4days)_conus$/.exec((r.attributes && r.attributes.name) || '');
+    const v = m && Number(r.attributes['Classify.Pixel Value']);
+    if (m && isFinite(v) && v >= 0) out[m[1]] = v;
+  }
+  return out;
+};
+check('Rain', 'Rain that fell (NWS River Forecast Centers, observed)', async () => {
+  const got = [];
+  for (const g of GAUGES.slice(0, 2)) {
+    let v; try { v = await qpeAt(g.lat, g.lon); } catch (e) { await new Promise(r => setTimeout(r, 5e3)); v = await qpeAt(g.lat, g.lon); }
+    if (v.last24hours == null || v.last3days == null) throw new Warn(`no 24-hour or 3-day value for ${g.name}`);
+    got.push(`${g.name.split(' ')[0]} ${v.last24hours.toFixed(2)} in 24 h, ${v.last3days.toFixed(2)} in 3 days`);
+  }
+  return got.join('; ');
+});
+
+// Rain that fell, source 2 (Iowa State Mesonet, MRMS radar): what the app uses today. Its multiday service returns no
+// radar values at all when the dates cross Jan 1 (found Jan 2, 2027), so ask one year at a time and merge. One retry
+// after 5 s: GitHub's servers are sometimes refused in under a second (ETIMEDOUT) while the site works elsewhere.
 check('Rain', 'Rain that fell (Iowa State Mesonet, radar estimate)', async () => {
   const ymd = d => d.toISOString().slice(0, 10), g = GAUGES[0];
-  // Only a warning either way: if Iowa State is down, the app just leaves out the "Rain that fell" box.
-  const j = await get(`https://mesonet.agron.iastate.edu/iemre/multiday/${ymd(new Date(Date.now() - 3 * 864e5))}/${ymd(new Date())}/${g.lat.toFixed(3)}/${g.lon.toFixed(3)}/json`)
-    .catch(e => { throw new Warn(`${e.message} (the Now tab's "Rain that fell" box is left out until it's back)`); });
-  const n = ((j && j.data) || []).filter(x => typeof x.mrms_precip_in === 'number').length;
+  const start = new Date(Date.now() - 3 * 864e5), end = new Date();
+  const spans = start.getUTCFullYear() === end.getUTCFullYear() ? [[start, end]]
+    : [[start, new Date(Date.UTC(start.getUTCFullYear(), 11, 31))], [new Date(Date.UTC(end.getUTCFullYear(), 0, 1)), end]];
+  const one = ([a, b]) => get(`https://mesonet.agron.iastate.edu/iemre/multiday/${ymd(a)}/${ymd(b)}/${g.lat.toFixed(3)}/${g.lon.toFixed(3)}/json`);
+  let days = [];
+  try {
+    for (const sp of spans) {
+      let j; try { j = await one(sp); } catch (e) { await new Promise(r => setTimeout(r, 5e3)); j = await one(sp); }
+      days = days.concat((j && j.data) || []);
+    }
+  } catch (e) { throw new Warn(`${e.message} (the Now tab's "Rain that fell" box is left out until it's back)`); }
+  const n = days.filter(x => typeof x.mrms_precip_in === 'number').length;
   if (!n) throw new Warn('no rainfall values returned (the Now tab\'s "Rain that fell" box would be blank)');
-  return `${n} days with values`;
+  return `${n} days with values${spans.length > 1 ? ' (asked one year at a time: the dates cross Jan 1)' : ''}`;
 });
 
 // Creek Peek's own data (this repository)
