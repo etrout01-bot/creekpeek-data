@@ -8,6 +8,7 @@
 // Claude can read the result at https://raw.githubusercontent.com/etrout01-bot/creekpeek-data/main/health.json
 
 import { readFile, writeFile } from 'node:fs/promises';
+import { updateLog, readLog } from './job-log.mjs';
 
 const RETRY_WAIT_MIN = Number(process.env.RETRY_WAIT_MIN ?? 20);
 const HOUR = 3600e3;
@@ -164,6 +165,15 @@ check('Data', 'NOAA run log (forecast-runs.json)', async () => {
   const last = hourly.at(-1);
   return `${week.length} hourly-caught runs in 7 days${typ}; latest ${last.run.slice(0, 13)}Z, got ${et(Date.parse(last.seen))} ET`;
 });
+// logs/: problems the other jobs logged (see LOGS.md). Shown here so one place lists everything; those jobs send
+// their own email when a real problem has lasted a day, so this check only warns.
+check('Data', 'Background job problems (logs/)', async () => {
+  const et = t => new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const open = ['stocking', 'forecasts'].flatMap(j => (readLog(new URL(`../logs/${j}.json`, import.meta.url)).entries || [])
+    .filter(e => !e.resolved).map(e => `${j}: ${e.source} ${e.level === 'fail' ? 'failing' : 'warning'} since ${et(e.first)} ET (${e.runs} run${e.runs > 1 ? 's' : ''}): ${e.error}`));
+  if (open.length) throw new Warn(open.join(' · '));
+  return 'no open problems';
+});
 check('NOAA', 'Official NWS river forecast (Tuckasegee at Bryson City)', async () => {
   const j = await get(`https://api.water.noaa.gov/nwps/v1/gauges/${GAUGES[0].official}/stageflow/forecast`);
   const issued = Date.parse(j.issuedTime);
@@ -269,6 +279,9 @@ const report = {
   history,
 };
 await writeFile(new URL('../health.json', import.meta.url), JSON.stringify(report, null, 2) + '\n');
+// Every warning and failure also goes to logs/health.json, one entry per check, open until a run where it's OK.
+updateLog(new URL('../logs/health.json', import.meta.url).pathname, 'health-check',
+  results.filter(r => r.level !== 'ok').map(r => ({ source: r.name, level: r.level, error: r.detail })), { emailEvery: Infinity });
 
 // Readable summary on the run's page (linked from GitHub's email)
 const icon = { ok: '✅', warn: '⚠️', fail: '❌' };

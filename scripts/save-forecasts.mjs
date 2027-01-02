@@ -19,6 +19,16 @@
 //   48 hours (then it's dropped), so the app always gets the newest one that exists.
 
 import { readFile, writeFile } from 'node:fs/promises';
+import { updateLog } from './job-log.mjs';
+
+// Problems go to logs/forecasts.json (an empty NOAA answer is normal, not a problem; a crash of this job is).
+// A clean run closes any open entry; with nothing open, the log isn't touched.
+const LOG = process.env.LOG || 'logs/forecasts.json';
+let crashed = false;
+const crash = e => { crashed = true; try { updateLog(LOG, 'save-forecasts', [{ source: 'job', level: 'fail', error: e && e.message || String(e) }], { emailEvery: 0 }); } catch (x) {} console.error(e); process.exit(1); };
+process.on('uncaughtException', crash);
+process.on('unhandledRejection', crash);
+process.on('exit', code => { if (!crashed && code === 0) try { updateLog(LOG, 'save-forecasts', []); } catch (x) {} });
 
 const KEEP_H = 48, PARALLEL = 4, PAUSE_MS = 150;
 const UA = { 'User-Agent': 'CreekPeek forecast saver (github.com/etrout01-bot/creekpeek-data)', Accept: 'application/json' };

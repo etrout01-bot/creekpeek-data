@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { updateLog } from './job-log.mjs';
 
 const OUT = process.env.OUT || 'stocking.json';
 const NAMES = process.env.NAMES || 'names.json';
@@ -244,4 +245,17 @@ if (body(out) !== body(prev)) out.updated = now.toISOString();
 writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 console.log(`schedule ${out.schedule.length} rows · DH ${out.delayedHarvest ? out.delayedHarvest.month + ' ' + out.delayedHarvest.rows.length + ' rows' : 'none'} · stocked ${stocked.length} (${(recent && recent.rows.length) || 0} on today's list, ${fresh.length} new since the last check)`);
 const failed = Object.entries(status).filter(([, v]) => !v.ok).map(([k]) => k);
-if (failed.length) { console.error(`failed: ${failed.join(', ')} (kept the previous data for these)`); process.exit(1); }
+if (failed.length) console.error(`failed: ${failed.join(', ')} (kept the previous data for these)`);
+
+// Problems go to logs/stocking.json. The run only fails (so GitHub emails) once a real problem has lasted a day,
+// then once a day while it lasts: a one-off outage or 403 that clears by the next run is logged, not emailed.
+// Between seasons NC Wildlife takes down the old Hatchery Supported schedule before posting the new one (Jan 1,
+// 2027: gone; last year's came out Jan 27), so from January through March a missing schedule is only a warning.
+const etMonth = Number(now.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'numeric' }));
+const betweenSeasons = k => k === 'schedule' && etMonth <= 3;
+const { email } = updateLog(process.env.LOG || 'logs/stocking.json', 'update-stocking',
+  failed.map(k => ({ source: k, level: betweenSeasons(k) ? 'warn' : 'fail', error: status[k].error })), { now });
+if (email.length) {
+  console.error(`still failing after a day: ${email.map(e => `${e.source} (since ${e.first})`).join(', ')}`);
+  process.exit(1);
+}
