@@ -34,7 +34,9 @@ jobs:
           node-version: 24
 
       - name: Get NOAA's 10-day forecasts
+        id: run
         run: node scripts/save-forecasts.mjs
+        continue-on-error: true
         env:
           FULL: ${{ inputs.full && '1' || '' }}
 
@@ -42,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898741+github-actions[bot]@users.noreply.github.com"
-          git add forecasts.json forecast-runs.json
+          git add forecasts.json forecast-runs.json $(ls logs/forecasts.json 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -m "NOAA forecasts $(date -u +%Y-%m-%dT%H:%MZ)"
           # Another job may have pushed meanwhile: replay this commit on top and try again.
@@ -51,3 +53,9 @@ jobs:
             sleep 10
           done
           echo "::warning::Couldn't save forecasts.json this time."
+
+      - name: Report a failed run
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::The save-forecasts job stopped with an error (see the step above and logs/forecasts.json). The saved forecasts were kept."
+          exit 1
