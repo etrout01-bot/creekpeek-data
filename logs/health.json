@@ -1,0 +1,22 @@
+{
+ "job": "health-check",
+ "about": "Problems seen by this Creek Peek job (open until a run without them). See LOGS.md.",
+ "entries": [
+  {
+   "source": "Rain that fell (Iowa State Mesonet, radar estimate)",
+   "level": "warn",
+   "error": "no rainfall values returned (the Now tab's \"Rain that fell\" box would be blank)",
+   "first": "2027-01-02T16:57:57.808Z",
+   "last": "2027-01-02T16:57:57.808Z",
+   "runs": 1
+  },
+  {
+   "source": "Stocking data is fresh (stocking.json)",
+   "level": "warn",
+   "error": "a source could not be read on the last run: schedule: schedule is not a PDF",
+   "first": "2027-01-02T16:57:57.808Z",
+   "last": "2027-01-02T16:57:57.808Z",
+   "runs": 1
+  }
+ ]
+}
